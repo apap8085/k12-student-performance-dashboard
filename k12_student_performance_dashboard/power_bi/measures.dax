@@ -1,0 +1,31 @@
+-- Core measures (create in Power BI; table names match CSV imports)
+Active Students = CALCULATE(DISTINCTCOUNT(students[student_id]), students[is_active] = TRUE())
+
+Attendance Rate % =
+DIVIDE(SUM(attendance[is_present]), COUNTROWS(attendance), 0) * 100
+
+Course Completion Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(enrollments), enrollments[enrollment_status] = "Completed"),
+    COUNTROWS(enrollments), 0
+) * 100
+
+Average Course Progress % = AVERAGE(enrollments[completion_pct])
+
+Average Assessment % =
+DIVIDE(SUM(assessments[score]), SUM(assessments[max_score]), 0) * 100
+
+Learning Events = COUNTROWS(activity_events)
+
+Active Learning Days = DISTINCTCOUNT(activity_events[event_date])
+
+Average Engagement Minutes = AVERAGE(activity_events[duration_minutes])
+
+High Risk Students =
+CALCULATE(DISTINCTCOUNT(student_kpis[student_id]), student_kpis[risk_level] = "High")
+
+Students Requiring Review =
+CALCULATE(DISTINCTCOUNT(student_kpis[student_id]), student_kpis[risk_level] <> "Low")
+
+Risk Rate % =
+DIVIDE([Students Requiring Review], [Active Students], 0) * 100
